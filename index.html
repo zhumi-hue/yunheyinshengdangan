@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>运河音声档案 · 交互原型</title>
+  <meta name="description" content="用于演示‘运河音声档案’项目的交互原型：城市→方志史传/诗歌/号子音声的多维检索与外部古籍库互联。" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;700&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0f172a;          /* slate-900 */
+      --panel:#111827cc;     /* gray-900/80 */
+      --text:#e5e7eb;        /* gray-200 */
+      --muted:#94a3b8;       /* slate-400 */
+      --brand:#38bdf8;       /* sky-400 */
+      --accent:#f59e0b;      /* amber-500 */
+      --ring:#22d3ee;        /* cyan-400 */
+      --card:#0b1222;        /* deep panel */
+      --ok:#10b981;          /* emerald */
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;background:radial-gradient(1200px 800px at 10% 10%, #0b1222 0%, #0f172a 50%, #0b1222 100%) fixed;color:var(--text);font-family:Inter,-apple-system,system-ui,Segoe UI,Roboto,Helvetica,Arial,"Noto Sans",sans-serif;}
+    a{color:var(--brand);text-decoration:none}
+    a:hover{text-decoration:underline}
+    .container{max-width:1200px;margin:0 auto;padding:20px}
+    header{position:sticky;top:0;backdrop-filter:blur(10px);background:linear-gradient(180deg, #0f172acc, #0f172a00);border-bottom:1px solid #1f2937;z-index:40}
+    .nav{display:flex;align-items:center;justify-content:space-between;padding:14px 6px}
+    .brand{display:flex;gap:12px;align-items:center}
+    .logo{width:36px;height:36px;border-radius:10px;background:conic-gradient(from 210deg, var(--brand), #60a5fa, #a78bfa);box-shadow:0 0 0 2px #1f2937,0 10px 30px #0ea5e966}
+    .title{font-family:"Noto Serif SC",serif;font-weight:700;letter-spacing:1px}
+    .pill{border:1px solid #1f2937;background:#0b1222;padding:10px 14px;border-radius:12px;display:flex;gap:10px;align-items:center}
+    .pill input{all:unset;color:var(--text)}
+    .btn{display:inline-flex;align-items:center;gap:8px;border:1px solid #1f2937;background:#0b1222;padding:10px 14px;border-radius:12px;color:var(--text);cursor:pointer}
+    .btn:hover{border-color:#334155}
+    .btn.primary{background:linear-gradient(180deg,#0ea5e966,#0284c7aa);border-color:#075985}
+
+    .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:16px;margin-top:18px}
+    .card{grid-column:span 12;border:1px solid #1f2937;background:linear-gradient(180deg,#0b1222,#0f172a);border-radius:16px;overflow:hidden}
+    .card .hd{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid #1f2937;background:#0b122280}
+    .card .bd{padding:16px}
+    @media(min-width:860px){
+      .col-4{grid-column:span 4}
+      .col-8{grid-column:span 8}
+    }
+
+    .tag{display:inline-flex;gap:8px;align-items:center;border:1px solid #1f2937;background:#0b1222;padding:6px 10px;border-radius:999px;font-size:12px;color:var(--muted);margin:6px 6px 0 0}
+    .link-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+    .link{border:1px solid #1f2937;background:#0b1222;border-radius:12px;padding:12px}
+    .link small{color:var(--muted)}
+
+    .row{display:flex;gap:8px;flex-wrap:wrap}
+    .select, select, .input{border:1px solid #1f2937;background:#0b1222;color:var(--text);padding:10px 12px;border-radius:10px}
+    .input{width:100%}
+
+    dialog{border:none;border-radius:16px;padding:0;overflow:hidden;background:#0b1222;color:var(--text);box-shadow:0 40px 80px #000a}
+    dialog::backdrop{background:linear-gradient(90deg,#0008,#0003)}
+    .modal-hd{display:flex;justify-content:space-between;align-items:center;padding:14px 16px;border-bottom:1px solid #1f2937;background:#0f172a}
+    .modal-bd{padding:16px;max-width:760px}
+    .kbd{border:1px solid #334155;background:#0b1222;padding:2px 6px;border-radius:6px;color:#cbd5e1;font-size:12px}
+
+    .muted{color:var(--muted)}
+    .callout{border-left:3px solid var(--ok);padding:12px 12px;background:#052e29;border-radius:8px}
+
+    .footer{margin:40px 0 20px;color:#94a3b8;font-size:14px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav">
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <div class="title">运河音声档案</div>
+          <div class="muted" style="font-size:12px">城市 · 方志史传 · 诗歌 · 号子音声</div>
+        </div>
+      </div>
+      <div class="row">
+        <label class="pill" title="搜索城市 / 关键词 (⌘/Ctrl + K)">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M21 21l-4.3-4.3m1.3-4.7a7 7 0 1 1-14 0a7 7 0 0 1 14 0Z" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/></svg>
+          <input id="q" placeholder="搜索：扬州 / 方志 / 号子…" />
+          <span class="kbd">Ctrl/⌘ K</span>
+        </label>
+        <button class="btn" id="btnGazetteer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 6h12M4 12h12M4 18h8" stroke="#fbbf24" stroke-width="2" stroke-linecap="round"/></svg>
+          方志史传
+        </button>
+        <button class="btn" id="btnPoetry">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M6 4h12M6 20h12M6 12h8" stroke="#a78bfa" stroke-width="2" stroke-linecap="round"/></svg>
+          诗歌库
+        </button>
+        <button class="btn" id="btnChant">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none"><path d="M4 18v-6a2 2 0 0 1 2-2h2v8M14 18v-8h2a2 2 0 0 1 2 2v6M10 10v8" stroke="#34d399" stroke-width="2" stroke-linecap="round"/></svg>
+          号子音声
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="grid">
+      <!-- 左侧：筛选与说明 -->
+      <article class="card col-4" aria-labelledby="filterHd">
+        <div class="hd"><h2 id="filterHd" style="margin:0;font-size:16px">筛选 & 说明</h2></div>
+        <div class="bd">
+          <div class="row" style="margin-bottom:10px">
+            <select id="city" class="select" title="选择城市">
+              <option value="">选择城市（示例含：扬州、苏州、杭州）</option>
+            </select>
+            <select id="facet" class="select" title="选择类别">
+              <option value="all">全部类型</option>
+              <option value="gazetteer">方志史传</option>
+              <option value="poetry">诗歌/文献</option>
+              <option value="chant">号子/音声</option>
+              <option value="map">地图/地理</option>
+              <option value="archive">数字档案/学术</option>
+            </select>
+          </div>
+          <p class="muted" style="line-height:1.7">本原型为<strong>静态网页</strong>，可免费托管于 GitHub Pages / Netlify / Vercel / Cloudflare Pages。按钮已接好<em>外部古籍库</em>，亦支持按“城市→类别”筛选、关键词搜索与快速打开（按 <span class="kbd">Enter</span>）。</p>
+          <div class="callout" style="margin-top:12px">
+            <strong>如何扩展？</strong>
+            <div style="font-size:14px;color:#cbd5e1">在页面底部的 <code>DATA</code> 常量内，按示例新增链接即可；无需后端。</div>
+          </div>
+        </div>
+      </article>
+
+      <!-- 右侧：结果列表 -->
+      <article class="card col-8" aria-labelledby="resultHd">
+        <div class="hd"><h2 id="resultHd" style="margin:0;font-size:16px">结果</h2><div class="muted">共 <span id="count">0</span> 条</div></div>
+        <div class="bd">
+          <div class="row" id="activeTags"></div>
+          <div class="link-list" id="list"></div>
+        </div>
+      </article>
+    </section>
+
+    <!-- 快捷入口：常用外部库 -->
+    <section class="card" style="margin-top:16px" aria-labelledby="quickHd">
+      <div class="hd"><h2 id="quickHd" style="margin:0;font-size:16px">常用古籍/文献库（快捷）</h2></div>
+      <div class="bd row">
+        <a class="btn" target="_blank" rel="noreferrer" href="https://ctext.org/zh">
+          中国哲学书电子化计划 (CText)
+        </a>
+        <a class="btn" target="_blank" rel="noreferrer" href="https://zh.wikisource.org">
+          维基文库（中文）
+        </a>
+        <a class="btn" target="_blank" rel="noreferrer" href="https://archive.org">
+          Internet Archive
+        </a>
+        <a class="btn" target="_blank" rel="noreferrer" href="https://maps.google.com">
+          地图（演示）
+        </a>
+      </div>
+    </section>
+
+    <p class="footer">© 2025 运河音声档案 · 交互原型。本页面仅作教学与演示用途；部分外链可能需相应平台账号权限。</p>
+  </main>
+
+  <!-- 方志史传弹窗 -->
+  <dialog id="dlgGazetteer">
+    <div class="modal-hd">
+      <strong>方志史传 · 聚合入口</strong>
+      <button class="btn" onclick="document.getElementById('dlgGazetteer').close()">关闭</button>
+    </div>
+    <div class="modal-bd">
+      <p class="muted" style="margin-top:0">以下为可直接外跳的常用“方志/史传/典籍”类资源入口，可按需补充或替换。</p>
+      <div class="link-list" id="gazetteerLinks"></div>
+    </div>
+  </dialog>
+
+  <!-- 诗歌弹窗 -->
+  <dialog id="dlgPoetry">
+    <div class="modal-hd">
+      <strong>诗歌/文献 · 聚合入口</strong>
+      <button class="btn" onclick="document.getElementById('dlgPoetry').close()">关闭</button>
+    </div>
+    <div class="modal-bd">
+      <div class="link-list" id="poetryLinks"></div>
+    </div>
+  </dialog>
+
+  <!-- 号子弹窗 -->
+  <dialog id="dlgChant">
+    <div class="modal-hd">
+      <strong>号子音声 · 聚合入口</strong>
+      <button class="btn" onclick="document.getElementById('dlgChant').close()">关闭</button>
+    </div>
+    <div class="modal-bd">
+      <div class="link-list" id="chantLinks"></div>
+    </div>
+  </dialog>
+
+  <script>
+    /* ------------------------- 数据区（可自行扩展） ------------------------- */
+    const DATA = {
+      cities: [
+        {
+          id: "yangzhou",
+          name: "扬州",
+          items: [
+            { title: "扬州府志（示例外链）", url: "https://zh.wikisource.org", type: "gazetteer", note: "维基文库检索‘扬州府志’关键词。" },
+            { title: "扬州词派·清代诗词（检索）", url: "https://ctext.org/zh", type: "poetry", note: "CText 站内搜索‘扬州’相关条页。" },
+            { title: "运河纤夫号子（音频示例）", url: "https://archive.org", type: "chant", note: "Internet Archive 通用示例（可替换为实际音源）。" },
+            { title: "乾隆年间扬州地图（示例）", url: "https://maps.google.com", type: "map", note: "地图演示链接，可替换为历史地图聚合。" },
+            { title: "扬州地方档案与学术论文（检索）", url: "https://scholar.google.com", type: "archive", note: "Google Scholar 检索示例。" },
+          ]
+        },
+        {
+          id: "suzhou",
+          name: "苏州",
+          items: [
+            { title: "苏州府志（检索示例）", url: "https://zh.wikisource.org", type: "gazetteer", note: "维基文库检索‘苏州府志’。" },
+            { title: "吴门诗派（检索）", url: "https://ctext.org/zh", type: "poetry", note: "CText 诗歌检索‘苏州/吴中’。" },
+            { title: "苏州船工号子（示例）", url: "https://archive.org", type: "chant", note: "音源占位。" },
+          ]
+        },
+        {
+          id: "hangzhou",
+          name: "杭州",
+          items: [
+            { title: "杭州府志（检索示例）", url: "https://zh.wikisource.org", type: "gazetteer", note: "维基文库检索‘杭州府志’。" },
+            { title: "西湖诗文（检索）", url: "https://ctext.org/zh", type: "poetry", note: "CText 搜索‘西湖/杭州’。" },
+          ]
+        }
+      ],
+      portals: {
+        gazetteer: [
+          {title: "中国哲学书电子化计划 (CText)", url: "https://ctext.org/zh", src: "权威典籍/检索", note: "支持繁/简切换与经史子集查询。"},
+          {title: "维基文库（中文）", url: "https://zh.wikisource.org", src: "开放古籍/志书条目", note: "自由文本、可全文检索。"},
+          {title: "Internet Archive", url: "https://archive.org", src: "馆藏扫描/音视频", note: "适合找扫描本、音源样本。"}
+        ],
+        poetry: [
+          {title: "CText 诗文检索", url: "https://ctext.org/zh", src: "经史子集/诗文", note: "以地名/人名组合检索。"},
+          {title: "维基文库·诗词", url: "https://zh.wikisource.org", src: "开放文本", note: "快速查证版本差异。"}
+        ],
+        chant: [
+          {title: "Internet Archive · 音频", url: "https://archive.org", src: "公共音源平台", note: "可上传/收录音频并引用。"}
+        ]
+      }
+    };
+
+    /* ------------------------- DOM & 渲染 ------------------------- */
+    const $ = sel => document.querySelector(sel);
+    const listEl = $('#list');
+    const countEl = $('#count');
+    const tagsEl = $('#activeTags');
+    const citySel = $('#city');
+    const facetSel = $('#facet');
+    const qInput = $('#q');
+
+    // 初始化城市下拉
+    function initCities(){
+      for(const c of DATA.cities){
+        const opt = document.createElement('option');
+        opt.value = c.id; opt.textContent = c.name; citySel.appendChild(opt);
+      }
+    }
+
+    // 汇总全部条目（为搜索/筛选准备）
+    function flatItems(){
+      const arr = [];
+      for(const c of DATA.cities){
+        for(const it of c.items){
+          arr.push({...it, cityId:c.id, city:c.name});
+        }
+      }
+      return arr;
+    }
+
+    const ALL = flatItems();
+
+    function renderList(items){
+      listEl.innerHTML = '';
+      for(const it of items){
+        const div = document.createElement('div');
+        div.className = 'link';
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+            <div style="font-weight:600">${escapeHtml(it.title)}</div>
+            <a class="btn" href="${it.url}" target="_blank" rel="noreferrer">打开</a>
+          </div>
+          <small>${badge(it.type)} · ${escapeHtml(it.city||'')}</small>
+          <div class="muted" style="margin-top:6px;font-size:14px">${escapeHtml(it.note||'')}</div>
+        `;
+        listEl.appendChild(div);
+      }
+      countEl.textContent = items.length;
+    }
+
+    function badge(type){
+      const map = {gazetteer:'方志',poetry:'诗歌',chant:'号子',map:'地图',archive:'档案'};
+      return `<span class="tag">${map[type]||'其他'}</span>`
+    }
+
+    function activeTags(){
+      tagsEl.innerHTML = '';
+      const tags = [];
+      const cityOpt = citySel.value && DATA.cities.find(x=>x.id===citySel.value)?.name;
+      if(cityOpt) tags.push({k:'城市',v:cityOpt,clear:()=>{citySel.value=''; applyFilters();}});
+      if(facetSel.value!=='all') tags.push({k:'类别',v:facetSel.options[facetSel.selectedIndex].text,clear:()=>{facetSel.value='all'; applyFilters();}});
+      if(qInput.value.trim()) tags.push({k:'关键词',v:qInput.value.trim(),clear:()=>{qInput.value=''; applyFilters();}});
+      for(const t of tags){
+        const span = document.createElement('span');
+        span.className='tag';
+        span.innerHTML = `${t.k}：<strong style="color:#e5e7eb">${escapeHtml(t.v)}</strong>`;
+        const x = document.createElement('button');
+        x.className='btn'; x.style.padding='2px 8px'; x.style.fontSize='12px'; x.textContent='清除';
+        x.onclick=t.clear; span.appendChild(x); tagsEl.appendChild(span);
+      }
+    }
+
+    function applyFilters(){
+      const city = citySel.value; const facet = facetSel.value; const q = qInput.value.trim().toLowerCase();
+      let res = ALL;
+      if(city) res = res.filter(x=>x.cityId===city);
+      if(facet!=='all') res = res.filter(x=>x.type===facet);
+      if(q){
+        res = res.filter(x=> (x.title+x.note+(x.city||'')).toLowerCase().includes(q));
+      }
+      activeTags();
+      renderList(res);
+    }
+
+    // 弹窗渲染
+    function renderPortal(list, mountId){
+      const mount = document.getElementById(mountId);
+      mount.innerHTML = '';
+      for(const it of list){
+        const div = document.createElement('div');
+        div.className='link';
+        div.innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:center">
+            <div style="font-weight:600">${escapeHtml(it.title)}</div>
+            <a class="btn" href="${it.url}" target="_blank" rel="noreferrer">进入</a>
+          </div>
+          <small class="muted">${escapeHtml(it.src||'')}</small>
+          <div class="muted" style="margin-top:6px;font-size:14px">${escapeHtml(it.note||'')}</div>
+        `;
+        mount.appendChild(div);
+      }
+    }
+
+    // 简易 HTML 转义
+    function escapeHtml(s){
+      return String(s).replace(/[&<>"']/g, m=>({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[m]));
+    }
+
+    // 事件绑定
+    initCities();
+    renderPortal(DATA.portals.gazetteer, 'gazetteerLinks');
+    renderPortal(DATA.portals.poetry, 'poetryLinks');
+    renderPortal(DATA.portals.chant, 'chantLinks');
+    applyFilters();
+
+    citySel.addEventListener('change', applyFilters);
+    facetSel.addEventListener('change', applyFilters);
+    qInput.addEventListener('input', applyFilters);
+
+    // 快捷键：Ctrl/⌘ + K 聚焦搜索
+    window.addEventListener('keydown', (e)=>{
+      if((e.ctrlKey||e.metaKey) && e.key.toLowerCase()==='k'){
+        e.preventDefault(); qInput.focus(); qInput.select();
+      }
+      if(e.key==='Enter' && document.activeElement===qInput){
+        const first = listEl.querySelector('a.btn'); if(first) first.focus();
+      }
+    });
+
+    // 打开聚合弹窗
+    $('#btnGazetteer').onclick = ()=> document.getElementById('dlgGazetteer').showModal();
+    $('#btnPoetry').onclick    = ()=> document.getElementById('dlgPoetry').showModal();
+    $('#btnChant').onclick     = ()=> document.getElementById('dlgChant').showModal();
+  </script>
+</body>
+</html>
